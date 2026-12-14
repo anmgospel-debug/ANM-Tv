@@ -1,0 +1,1783 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#d90429">
+<title>ANM TV — OTT Admin Panel</title>
+
+<style>
+:root{
+  --red:#d90429;
+  --red-dark:#9b001c;
+  --red-soft:#fff0f3;
+  --bg:#f2f4f8;
+  --card:#ffffff;
+  --text:#1b1d21;
+  --muted:#68707d;
+  --border:#e3e6ec;
+  --green:#0b875b;
+  --orange:#d97706;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{
+  margin:0;padding:0;
+  background:var(--bg);color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+  overflow-x:hidden;
+}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+
+/* LOGIN SCREEN */
+#loginScreen{
+  min-height:100vh;display:flex;align-items:center;justify-content:center;
+  padding:20px;background:linear-gradient(160deg,#ffffff 0%,#f0f2f6 100%);
+}
+.login-card{
+  width:100%;max-width:420px;background:#fff;
+  border:1px solid var(--border);border-radius:18px;
+  padding:26px 22px;box-shadow:0 12px 32px rgba(0,0,0,0.06);
+}
+.brand-badge{
+  display:inline-flex;align-items:center;gap:8px;
+  background:var(--red-soft);color:var(--red);
+  padding:6px 12px;border-radius:20px;font-size:12px;font-weight:700;
+}
+.login-card h1{margin:14px 0 6px;font-size:24px}
+.login-card p{margin:0 0 20px;color:var(--muted);font-size:13px}
+
+/* APP SHELL */
+#appShell{display:none;min-height:100vh;padding-bottom:130px}
+header{
+  position:sticky;top:0;z-index:30;height:60px;
+  background:#fff;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 14px;
+}
+.head-left{display:flex;align-items:center;gap:10px}
+.icon-btn{
+  width:38px;height:38px;border-radius:10px;border:1px solid var(--border);
+  background:#f8f9fb;color:var(--text);display:flex;align-items:center;justify-content:center;
+  font-size:18px;
+}
+.app-logo{font-weight:900;font-size:20px;color:var(--red);letter-spacing:-0.3px}
+.app-logo span{color:var(--text)}
+.role-pill{
+  font-size:11px;font-weight:700;background:var(--red-soft);color:var(--red);
+  padding:5px 10px;border-radius:16px;text-transform:uppercase;
+}
+
+/* SLIDE MENU DRAWER */
+#drawerBackdrop{
+  position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:45;display:none;
+}
+#sideDrawer{
+  position:fixed;top:0;left:0;bottom:0;width:275px;max-width:82vw;
+  background:#fff;z-index:50;transform:translateX(-100%);
+  transition:transform .24s ease;overflow-y:auto;padding:16px 12px 90px;
+  border-right:1px solid var(--border);
+}
+#sideDrawer.open{transform:translateX(0)}
+.drawer-head{
+  padding:8px 10px 16px;border-bottom:1px solid var(--border);margin-bottom:10px;
+}
+.drawer-head b{display:block;font-size:15px}
+.drawer-head small{color:var(--muted);font-size:12px}
+.nav-item{
+  width:100%;text-align:left;background:transparent;border:0;
+  padding:11px 12px;border-radius:10px;color:var(--text);
+  display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;
+  margin-bottom:3px;
+}
+.nav-item.active{background:var(--red);color:#fff}
+.nav-group-label{
+  font-size:11px;font-weight:700;color:var(--muted);
+  padding:12px 12px 5px;text-transform:uppercase;letter-spacing:.5px;
+}
+
+/* MAIN CONTENT */
+main{max-width:1180px;margin:0 auto;padding:14px}
+.page{display:none}
+.page.active{display:block}
+.page-top{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:10px;margin-bottom:14px;flex-wrap:wrap;
+}
+.page-top h2{margin:0;font-size:20px}
+.sub-nav{display:flex;gap:8px}
+.btn{
+  border:0;border-radius:10px;padding:11px 15px;font-size:13px;font-weight:700;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+}
+.btn-red{background:var(--red);color:#fff}
+.btn-red:active{background:var(--red-dark)}
+.btn-dark{background:#1f2329;color:#fff}
+.btn-light{background:#eef1f6;color:var(--text)}
+.btn-green{background:var(--green);color:#fff}
+.btn-sm{padding:7px 11px;font-size:12px;border-radius:8px}
+
+/* CARDS & GRIDS */
+.card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:14px;padding:15px;margin-bottom:14px;
+}
+.card h3{margin:0 0 12px;font-size:16px}
+.stat-grid{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px;
+}
+@media(min-width:720px){
+  .stat-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+}
+.stat-box{
+  background:#fff;border:1px solid var(--border);border-radius:13px;padding:13px;
+}
+.stat-box small{display:block;color:var(--muted);font-size:12px}
+.stat-box b{display:block;font-size:22px;margin-top:5px;color:var(--text)}
+.stat-box.accent{border-left:4px solid var(--red)}
+
+/* FORMS */
+.field{margin-bottom:12px}
+.field label{display:block;font-size:12px;font-weight:700;margin-bottom:5px;color:#333}
+.field input,.field select,.field textarea{
+  width:100%;padding:11px 12px;border:1px solid var(--border);
+  border-radius:10px;background:#fafbfc;color:var(--text);font-size:14px;outline:none;
+}
+.field input:focus,.field select:focus,.field textarea:focus{
+  border-color:var(--red);background:#fff;
+}
+.check-row{
+  display:flex;flex-wrap:wrap;gap:12px;margin:10px 0;
+}
+.check-pill{
+  display:inline-flex;align-items:center;gap:6px;background:#f5f7fa;
+  border:1px solid var(--border);padding:8px 12px;border-radius:10px;font-size:13px;
+}
+
+/* LIST ROWS */
+.item-row{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:12px 0;border-bottom:1px solid var(--border);flex-wrap:wrap;
+}
+.item-row:last-child{border-bottom:0;padding-bottom:0}
+.item-meta{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
+.thumb-mini{
+  width:52px;height:68px;border-radius:8px;object-fit:cover;
+  background:#e5e7eb;flex-shrink:0;
+}
+.item-info{min-width:0}
+.item-info b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item-info small{display:block;color:var(--muted);font-size:12px;margin-top:3px}
+.badge{
+  display:inline-block;padding:3px 8px;border-radius:6px;font-size:11px;font-weight:700;
+}
+.b-pub{background:#e6f7f0;color:var(--green)}
+.b-draft{background:#fef3c7;color:var(--orange)}
+.b-off{background:#fee2e2;color:var(--red)}
+.row-actions{display:flex;gap:6px;flex-wrap:wrap}
+
+/* CHART */
+.bar-chart{
+  display:flex;align-items:flex-end;gap:8px;height:130px;padding-top:15px;
+}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px}
+.bar-fill{
+  width:100%;max-width:34px;background:var(--red);border-radius:6px 6px 0 0;min-height:6px;
+}
+.bar-col small{font-size:10px;color:var(--muted)}
+
+/* PERSISTENT 10GB UPLOAD BAR */
+#globalUploadBar{
+  position:fixed;bottom:62px;left:0;right:0;z-index:35;
+  background:#181a1f;color:#fff;padding:10px 14px;
+  border-top:2px solid var(--red);display:none;
+}
+.up-top{display:flex;justify-content:space-between;align-items:center;font-size:12px;gap:8px}
+.up-track{
+  width:100%;height:7px;background:#333;border-radius:6px;overflow:hidden;margin:7px 0;
+}
+.up-fill{height:100%;background:var(--red);width:0%;transition:width .2s}
+.up-btns{display:flex;gap:6px;flex-wrap:wrap}
+.up-btns button{
+  background:#2d3139;color:#fff;border:0;border-radius:6px;padding:5px 10px;font-size:11px;
+}
+
+/* BOTTOM NAVIGATION */
+.bottom-nav{
+  position:fixed;bottom:0;left:0;right:0;height:62px;z-index:30;
+  background:#fff;border-top:1px solid var(--border);
+  display:flex;justify-content:space-around;align-items:center;
+}
+.bottom-nav button{
+  background:none;border:0;color:var(--muted);font-size:11px;font-weight:600;
+  display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px;
+}
+.bottom-nav button.active{color:var(--red)}
+.bottom-nav button span{font-size:18px}
+
+/* TOAST */
+#toast{
+  position:fixed;top:72px;left:50%;transform:translateX(-50%);
+  background:#1b1d21;color:#fff;padding:10px 18px;border-radius:20px;
+  font-size:13px;z-index:99;display:none;box-shadow:0 6px 20px rgba(0,0,0,0.2);
+}
+</style>
+</head>
+<body>
+
+<div id="toast"></div>
+
+<!-- ==================== 1. SECURE ADMIN LOGIN ==================== -->
+<div id="loginScreen">
+  <div class="login-card">
+    <span class="brand-badge">▶ ANM TV • AUTHORIZED ADMIN</span>
+    <h1>Admin Control Login</h1>
+    <p>Mobile & Desktop OTT Content Management System</p>
+
+    <div class="field">
+      <label>Backend API Server URL</label>
+      <input id="apiBaseInput" type="url" placeholder="https://your-backend.onrender.com/api">
+    </div>
+
+    <div class="field">
+      <label>Admin Email</label>
+      <input id="loginEmail" type="email" placeholder="admin@anmtv.app" autocomplete="username">
+    </div>
+
+    <div class="field">
+      <label>Password</label>
+      <input id="loginPass" type="password" placeholder="••••••••" autocomplete="current-password">
+    </div>
+
+    <button class="btn btn-red" style="width:100%" onclick="adminLogin()">Secure Login →</button>
+    <p style="margin-top:14px;font-size:12px;color:var(--muted)">
+      Forgot Password? Super Admin ya server environment se password reset karein.
+    </p>
+  </div>
+</div>
+
+<!-- ==================== 2. ADMIN APP SHELL ==================== -->
+<div id="appShell">
+  <header>
+    <div class="head-left">
+      <button class="icon-btn" onclick="toggleDrawer(true)">☰</button>
+      <div class="app-logo">▶ ANM <span>TV</span></div>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px">
+      <span id="adminRoleBadge" class="role-pill">ADMIN</span>
+      <button class="icon-btn" title="Refresh Data" onclick="refreshCurrentPage()">↻</button>
+    </div>
+  </header>
+
+  <!-- SLIDE NAVIGATION DRAWER -->
+  <div id="drawerBackdrop" onclick="toggleDrawer(false)"></div>
+  <aside id="sideDrawer">
+    <div class="drawer-head">
+      <b id="drawerAdminName">ANM TV Admin</b>
+      <small id="drawerAdminEmail">admin@anmtv.app</small>
+    </div>
+
+    <div class="nav-group-label">Overview</div>
+    <button class="nav-item active" data-page="dashboard" onclick="goPage('dashboard',this)">📊 Dashboard & Reports</button>
+
+    <div class="nav-group-label">OTT Content</div>
+    <button class="nav-item" data-page="uploadMovie" onclick="goPage('uploadMovie',this)">🎬 Upload Movie (10GB)</button>
+    <button class="nav-item" data-page="moviesList" onclick="goPage('moviesList',this)">🎞 All Movies</button>
+    <button class="nav-item" data-page="shows" onclick="goPage('shows',this)">📺 TV Shows & Web Series</button>
+    <button class="nav-item" data-page="liveTv" onclick="goPage('liveTv',this)">📡 Live TV Channels</button>
+
+    <div class="nav-group-label">Monetization & Promo</div>
+    <button class="nav-item" data-page="ads" onclick="goPage('ads',this)">📢 Advertisement System</button>
+    <button class="nav-item" data-page="banners" onclick="goPage('banners',this)">🖼 Banners & Promotions</button>
+    <button class="nav-item" data-page="categories" onclick="goPage('categories',this)">🗂 Categories</button>
+
+    <div class="nav-group-label">Community & Control</div>
+    <button class="nav-item" data-page="users" onclick="goPage('users',this)">👥 Registered Users</button>
+    <button class="nav-item" data-page="comments" onclick="goPage('comments',this)">💬 Comments Moderation</button>
+    <button class="nav-item" data-page="notifications" onclick="goPage('notifications',this)">🔔 Push Notifications</button>
+    <button class="nav-item" data-page="media" onclick="goPage('media',this)">☁ Media Library</button>
+    <button class="nav-item" data-page="settings" onclick="goPage('settings',this)">⚙ App Settings & Security</button>
+    <button class="nav-item" style="color:var(--red)" onclick="adminLogout()">🚪 Logout</button>
+  </aside>
+
+  <main>
+    <!-- ==================== PAGE: DASHBOARD ==================== -->
+    <section id="page-dashboard" class="page active">
+      <div class="page-top">
+        <h2>Dashboard Overview</h2>
+        <div class="sub-nav">
+          <button class="btn btn-red btn-sm" onclick="goPage('uploadMovie')">+ Upload Movie</button>
+          <button class="btn btn-dark btn-sm" onclick="goPage('ads')">+ New Ad</button>
+        </div>
+      </div>
+
+      <div class="stat-grid" id="dashStats">
+        <div class="stat-box accent"><small>Total Movies</small><b id="st-movies">0</b></div>
+        <div class="stat-box accent"><small>Published Content</small><b id="st-published">0</b></div>
+        <div class="stat-box"><small>TV Shows</small><b id="st-tvshows">0</b></div>
+        <div class="stat-box"><small>Web Series</small><b id="st-series">0</b></div>
+        <div class="stat-box"><small>Total Episodes</small><b id="st-episodes">0</b></div>
+        <div class="stat-box"><small>Live TV Channels</small><b id="st-livetv">0</b></div>
+        <div class="stat-box"><small>Total Users</small><b id="st-users">0</b></div>
+        <div class="stat-box"><small>Total Video Views</small><b id="st-views">0</b></div>
+        <div class="stat-box accent"><small>Total Advertisements</small><b id="st-ads">0</b></div>
+        <div class="stat-box"><small>Active Ads</small><b id="st-activeads">0</b></div>
+        <div class="stat-box"><small>Ad Impressions</small><b id="st-impressions">0</b></div>
+        <div class="stat-box"><small>Ad Clicks</small><b id="st-clicks">0</b></div>
+        <div class="stat-box"><small>Pending Uploads</small><b id="st-pending">0</b></div>
+        <div class="stat-box"><small>Processing Videos</small><b id="st-processing">0</b></div>
+        <div class="stat-box"><small>Failed Uploads</small><b id="st-failed">0</b></div>
+        <div class="stat-box"><small>Draft Content</small><b id="st-draft">0</b></div>
+      </div>
+
+      <div class="card">
+        <h3>7-Day Verified Ad Impressions Report</h3>
+        <div class="bar-chart" id="weeklyChart"></div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE: 10GB MOVIE UPLOAD ==================== -->
+    <section id="page-uploadMovie" class="page">
+      <div class="page-top">
+        <h2>Upload Movie (Up to 10 GB)</h2>
+        <div class="sub-nav">
+          <button class="btn btn-light btn-sm" onclick="goPage('dashboard')">← Dashboard</button>
+          <button class="btn btn-dark btn-sm" onclick="goPage('moviesList')">All Movies</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>1. Basic Movie Information</h3>
+        <div class="two-col">
+          <div class="field"><label>Movie Title *</label><input id="mTitle" placeholder="Movie ka naam"></div>
+          <div class="field"><label>Original Title</label><input id="mOrigTitle" placeholder="Original title"></div>
+        </div>
+        <div class="field"><label>Short Description</label><input id="mShortDesc" placeholder="1-2 line summary"></div>
+        <div class="field"><label>Full Description</label><textarea id="mFullDesc" rows="3" placeholder="Storyline & details..."></textarea></div>
+
+        <div class="two-col">
+          <div class="field"><label>Release Date</label><input id="mRelDate" type="date"></div>
+          <div class="field"><label>Release Year</label><input id="mRelYear" type="number" placeholder="2026"></div>
+          <div class="field"><label>Movie Duration</label><input id="mDuration" placeholder="2h 18m"></div>
+          <div class="field"><label>Language</label><input id="mLang" value="Hindi"></div>
+          <div class="field"><label>Country</label><input id="mCountry" value="India"></div>
+          <div class="field"><label>Genre</label><input id="mGenre" placeholder="Action, Drama, Punjabi"></div>
+          <div class="field"><label>Age Rating</label>
+            <select id="mAge">
+              <option>U</option><option>U/A 7+</option><option selected>U/A 13+</option><option>U/A 16+</option><option>A 18+</option>
+            </select>
+          </div>
+          <div class="field"><label>Director</label><input id="mDirector"></div>
+          <div class="field"><label>Producer</label><input id="mProducer"></div>
+          <div class="field"><label>Production House</label><input id="mProdHouse"></div>
+        </div>
+        <div class="field"><label>Cast & Crew</label><input id="mCast" placeholder="Actors, Actress, Music..."></div>
+        <div class="field"><label>Search Tags (comma separated)</label><input id="mTags" placeholder="new movie, hindi dubbed, action"></div>
+      </div>
+
+      <div class="card">
+        <h3>2. Artwork & Trailer Upload (Direct Cloud Storage)</h3>
+        <div class="two-col">
+          <div class="field">
+            <label>Movie Poster Image</label>
+            <input type="file" accept="image/*" onchange="uploadSmallAsset(this,'posters','mPosterUrl')">
+            <input id="mPosterUrl" placeholder="Auto-filled after upload or paste URL" style="margin-top:6px">
+          </div>
+          <div class="field">
+            <label>Movie Banner Image</label>
+            <input type="file" accept="image/*" onchange="uploadSmallAsset(this,'banners','mBannerUrl')">
+            <input id="mBannerUrl" placeholder="Auto-filled after upload or paste URL" style="margin-top:6px">
+          </div>
+          <div class="field">
+            <label>Thumbnail Image</label>
+            <input type="file" accept="image/*" onchange="uploadSmallAsset(this,'thumbnails','mThumbUrl')">
+            <input id="mThumbUrl" placeholder="Auto-filled after upload or paste URL" style="margin-top:6px">
+          </div>
+          <div class="field">
+            <label>Trailer / Teaser Video</label>
+            <input type="file" accept="video/*" onchange="uploadSmallAsset(this,'trailers','mTrailerUrl')">
+            <input id="mTrailerUrl" placeholder="Auto-filled after upload or paste URL" style="margin-top:6px">
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>3. Full Movie Video Upload (10 GB Resumable Multipart)</h3>
+        <p style="font-size:12px;color:var(--muted);margin-top:0">
+          10GB tak ki MP4/MKV/WEBM file chunein. Upload background mein chalega—aap doosre pages par bhi ja sakte hain.
+        </p>
+        <div class="field">
+          <label>Select Full Movie File (Max 10 GB) *</label>
+          <input id="movieFilePicker" type="file" accept="video/*" onchange="handleMovieFileSelected(this)">
+        </div>
+        <div id="movieFileMeta" style="font-size:12px;color:var(--muted);margin-bottom:8px"></div>
+        <button type="button" class="btn btn-red" onclick="start10GBMovieUpload()">⬆ Start 10GB Resumable Upload</button>
+
+        <div class="field" style="margin-top:12px">
+          <label>Uploaded Movie Video URL *</label>
+          <input id="mVideoUrl" placeholder="Upload complete hone par automatic URL aa jayega">
+        </div>
+        <div class="field">
+          <label>HLS Streaming Manifest (.m3u8 URL - Optional)</label>
+          <input id="mHlsUrl" placeholder="https://.../master.m3u8">
+        </div>
+
+        <label style="font-size:12px;font-weight:700">Available Video Qualities</label>
+        <div class="check-row">
+          <label class="check-pill"><input type="checkbox" class="q-chk" value="360p"> 360p</label>
+          <label class="check-pill"><input type="checkbox" class="q-chk" value="480p"> 480p</label>
+          <label class="check-pill"><input type="checkbox" class="q-chk" value="720p" checked> 720p HD</label>
+          <label class="check-pill"><input type="checkbox" class="q-chk" value="1080p" checked> 1080p Full HD</label>
+          <label class="check-pill"><input type="checkbox" class="q-chk" value="2K"> 2K</label>
+          <label class="check-pill"><input type="checkbox" class="q-chk" value="4K"> 4K</label>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>4. Multiple Audio Tracks & Subtitles (SRT / VTT)</h3>
+        <div class="two-col">
+          <div class="field">
+            <label>Extra Audio Track Language & File</label>
+            <input id="extraAudioLang" placeholder="e.g. Punjabi / English" style="margin-bottom:6px">
+            <input type="file" accept="audio/*" onchange="uploadSmallAsset(this,'audio','extraAudioUrl')">
+            <input id="extraAudioUrl" placeholder="Audio Track URL" style="margin-top:6px">
+          </div>
+          <div class="field">
+            <label>Subtitle File (.SRT / .VTT)</label>
+            <input id="subLang" placeholder="Subtitle Language (e.g. Hindi / English)" style="margin-bottom:6px">
+            <input type="file" accept=".srt,.vtt,text/vtt" onchange="uploadSmallAsset(this,'subtitles','subUrl')">
+            <input id="subUrl" placeholder="Subtitle File URL" style="margin-top:6px">
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>5. Publishing & Visibility (Syncs to User Panel)</h3>
+        <div class="two-col">
+          <div class="field">
+            <label>Publish Status</label>
+            <select id="mStatus">
+              <option value="published">Publish Now (User Panel mein dikhega)</option>
+              <option value="draft">Save as Draft (Hidden)</option>
+              <option value="scheduled">Schedule Publish</option>
+              <option value="unpublished">Unpublish</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Schedule Date & Time (Optional)</label>
+            <input id="mSchedule" type="datetime-local">
+          </div>
+          <div class="field">
+            <label>Content Access</label>
+            <select id="mAccess">
+              <option value="free">Free Content</option>
+              <option value="premium">Premium Content</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="check-row">
+          <label class="check-pill"><input type="checkbox" id="mFeatured"> Featured Movie</label>
+          <label class="check-pill"><input type="checkbox" id="mTrending"> Trending Movie</label>
+          <label class="check-pill"><input type="checkbox" id="mRecommended"> Recommended Movie</label>
+        </div>
+
+        <button class="btn btn-red" style="width:100%;margin-top:10px" onclick="saveMovieToDatabase()">
+          ✔ Save & Sync Movie to Database
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE: ALL MOVIES ==================== -->
+    <section id="page-moviesList" class="page">
+      <div class="page-top">
+        <h2>All Movies</h2>
+        <div class="sub-nav">
+          <button class="btn btn-light btn-sm" onclick="goPage('dashboard')">← Dashboard</button>
+          <button class="btn btn-red btn-sm" onclick="goPage('uploadMovie')">+ Upload Movie</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="field"><input id="movieSearch" placeholder="Search movie title..." oninput="renderMoviesList()"></div>
+        <div id="moviesContainer">Loading movies...</div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE: TV SHOWS & WEB SERIES ==================== -->
+    <section id="page-shows" class="page">
+      <div class="page-top">
+        <h2>TV Shows & Web Series</h2>
+        <button class="btn btn-light btn-sm" onclick="goPage('dashboard')">← Dashboard</button>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <h3>Create TV Show / Web Series</h3>
+          <div class="field"><label>Type</label>
+            <select id="shType"><option>Web Series</option><option>TV Show</option></select>
+          </div>
+          <div class="field"><label>Show Name *</label><input id="shName"></div>
+          <div class="field"><label>Poster Upload</label>
+            <input type="file" accept="image/*" onchange="uploadSmallAsset(this,'posters','shPoster')">
+            <input id="shPoster" placeholder="Poster URL" style="margin-top:6px">
+          </div>
+          <div class="field"><label>Genre & Language</label><input id="shGenre" placeholder="Drama • Hindi"></div>
+          <div class="field"><label>Description</label><textarea id="shDesc" rows="2"></textarea></div>
+          <button class="btn btn-red" style="width:100%" onclick="createShow()">+ Create Show</button>
+        </div>
+
+        <div class="card">
+          <h3>Add Season & Episode</h3>
+          <div class="field"><label>Select Show</label><select id="epShowSelect" onchange="populateSeasons()"></select></div>
+          <div class="two-col">
+            <div class="field"><label>New Season Number</label><input id="newSeasonNum" type="number" value="1"></div>
+            <div class="field"><label>Season Name</label><input id="newSeasonName" placeholder="Season 1"></div>
+          </div>
+          <button class="btn btn-dark btn-sm" style="margin-bottom:12px" onclick="createSeason()">+ Add Season</button>
+
+          <hr style="border:0;border-top:1px solid var(--border);margin:12px 0">
+          <div class="field"><label>Select Season</label><select id="epSeasonSelect"></select></div>
+          <div class="two-col">
+            <div class="field"><label>Episode No.</label><input id="epNum" type="number" value="1"></div>
+            <div class="field"><label>Episode Title *</label><input id="epTitle"></div>
+          </div>
+          <div class="field">
+            <label>Episode Video Upload</label>
+            <input type="file" accept="video/*" onchange="uploadSmallAsset(this,'episodes','epVideoUrl')">
+            <input id="epVideoUrl" placeholder="Episode Video URL *" style="margin-top:6px">
+          </div>
+          <div class="field"><label>Duration</label><input id="epDuration" placeholder="42m"></div>
+          <button class="btn btn-red" style="width:100%" onclick="createEpisode()">+ Publish Episode</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Published Shows & Episodes</h3>
+        <div id="showsContainer">Loading...</div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE: LIVE TV ==================== -->
+    <section id="page-liveTv" class="page">
+      <div class="page-top">
+        <h2>Live TV Channels</h2>
+        <button class="btn btn-light btn-sm" onclick="goPage('dashboard')">← Dashboard</button>
+      </div>
+
+      <div class="card">
+        <h3>Add Authorized Live TV Channel</h3>
+        <div class="two-col">
+          <div class="field"><label>Channel Name *</label><input id="tvName"></div>
+          <div class="field"><label>Channel Number</label><input id="tvNumber" type="number" value="101"></div>
+          <div class="field"><label>Category</label><input id="tvCat" placeholder="News, Entertainment, Music"></div>
+          <div class="field"><label>Language</label><input id="tvLang" value="Hindi"></div>
+        </div>
+        <div class="field">
+          <label>Channel Logo</label>
+          <input type="file" accept="image/*" onchange="uploadSmallAsset(this,'logos','tvLogo')">
+          <input id="tvLogo" placeholder="Logo URL" style="margin-top:6px">
+        </div>
+        <div class="field"><label>Authorized HLS / M3U8 Stream URL *</label><input id="tvStreamUrl" placeholder="https://.../stream.m3u8"></div>
+        <div class="field"><label>Status</label>
+          <select id="tvStatus"><option value="live">Live</option><option value="offline">Offline</option></select>
+        </div>
+        <button class="btn btn-red" onclick="createLiveChannel()">+ Publish Live Channel</button>
+      </div>
+
+      <div class="card">
+        <h3>Active Live Channels</h3>
+        <div id="liveTvContainer">Loading...</div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE: ADVERTISEMENT SYSTEM ==================== -->
+    <section id="page-ads" class="page">
+      <div class="page-top">
+        <h2>Advertisement System</h2>
+        <button class="btn btn-light btn-sm" onclick="goPage('dashboard')">← Dashboard</button>
+      </div>
+
+      <div class="card">
+        <h3>Create Video / Banner Advertisement</h3>
+        <div class="two-col">
+          <div class="field"><label>Advertisement Name *</label><input id="adName" placeholder="Summer Sale Ad"></div>
+          <div class="field"><label>Advertiser / Business Name</label><input id="adBiz" placeholder="Brand / Shop Name"></div>
+          <div class="field">
+            <label>Ad Placement *</label>
+            <select id="adPlacement" onchange="toggleMidrollField()">
+              <option value="app_open">A. App Open Video Ad (Sabse Pehle Dikhega)</option>
+              <option value="pre_roll">B. Pre-Roll Ad (Movie Shuru Hone Se Pehle)</option>
+              <option value="mid_roll">C. Mid-Roll Ad (Movie Ke Beech Mein)</option>
+              <option value="post_roll">D. Post-Roll Ad (Movie Khatam Hone Par)</option>
+              <option value="home_video">E. Home Page Small/Vertical Video Ad</option>
+              <option value="home_banner">F. Home Page Promotional Banner Ad</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Ad Format</label>
+            <select id="adFormat">
+              <option value="video">Standard Video Ad</option>
+              <option value="horizontal_video">Horizontal Video Ad</option>
+              <option value="vertical_video">Vertical Video Ad</option>
+              <option value="banner">Promotional Banner</option>
+              <option value="sponsored">Sponsored Content</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="field">
+            <label>Advertisement Video Upload</label>
+            <input type="file" accept="video/*" onchange="uploadSmallAsset(this,'ads','adVideoUrl')">
+            <input id="adVideoUrl" placeholder="Ad Video URL" style="margin-top:6px">
+          </div>
+          <div class="field">
+            <label>Advertisement Image / Poster</label>
+            <input type="file" accept="image/*" onchange="uploadSmallAsset(this,'ads','adImageUrl')">
+            <input id="adImageUrl" placeholder="Ad Poster/Banner URL" style="margin-top:6px">
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="field"><label>Ad Click URL</label><input id="adClickUrl" placeholder="https://advertiser-site.com"></div>
+          <div class="field">
+            <label>Ad Duration (Seconds)</label>
+            <select id="adDuration">
+              <option value="5">5 Seconds</option>
+              <option value="10">10 Seconds</option>
+              <option value="15" selected>15 Seconds</option>
+              <option value="20">20 Seconds</option>
+              <option value="30">30 Seconds</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Skip Option</label>
+            <select id="adSkip">
+              <option value="true">Skippable</option>
+              <option value="false">Non-Skippable</option>
+            </select>
+          </div>
+          <div class="field"><label>Skip After (Seconds)</label><input id="adSkipAfter" type="number" value="5"></div>
+          <div class="field" id="midrollBox" style="display:none">
+            <label>Mid-Roll Interval (Minutes: 5, 10, 15, 20 or Custom)</label>
+            <input id="adMidrollMins" type="number" value="10">
+          </div>
+          <div class="field"><label>Daily Frequency Limit</label><input id="adDailyLimit" type="number" value="5"></div>
+          <div class="field"><label>Per User Frequency Limit</label><input id="adUserLimit" type="number" value="3"></div>
+          <div class="field"><label>Ad Priority (Higher runs first)</label><input id="adPriority" type="number" value="1"></div>
+          <div class="field"><label>Start Date</label><input id="adStart" type="date"></div>
+          <div class="field"><label>End Date</label><input id="adEnd" type="date"></div>
+        </div>
+
+        <button class="btn btn-red" style="width:100%" onclick="createAd()">✔ Launch Advertisement Campaign</button>
+      </div>
+
+      <div class="card">
+        <h3>Advertisement Campaigns & Verified Reports</h3>
+        <div id="adsContainer">Loading ads...</div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE: BANNERS ==================== -->
+    <section id="page-banners" class="page">
+      <div class="page-top">
+        <h2>Banners & Promotions</h2>
+        <button class="btn btn-light btn-sm" onclick="goPage('dashboard')">← Dashboard</button>
+      </div>
+      <div class="card">
+        <h3>Upload Home Slider / Promo Banner</h3>
+        <div class="two-col">
+          <div class="field"><label>Banner Title *</label><input id="bnTitle"></div>
+          <div class="field"><label>Type</label>
+            <select id="bnType"><option value="slider">Home Slider</option><option value="upcoming">Upcoming Movie</option><option value="festival">Festival Promo</option></select>
+          </div>
+        </div>
+        <div class="field">
+          <label>Banner Image *</label>
+          <input type="file" accept="image/*" onchange="uploadSmallAsset(this,'banners','bnImg')">
+          <input id="bnImg" placeholder="Banner Image URL" style="margin-top:6px">
+        </div>
+        <div class="two-col">
+          <div class="field"><label>Click URL</label><input id="bnUrl" placeholder="https://..."></div>
+          <div class="field"><label>Display Order</label><input id="bnOrder" type="number" value="1"></div>
+        </div>
+        <button class="btn btn-red" onclick="createBanner()">+ Publish Banner</button>
+      </div>
+      <div class="card"><div id="bannersContainer">Loading...</div></div>
+    </section>
+
+    <!-- ==================== PAGE: CATEGORIES ==================== -->
+    <section id="page-categories" class="page">
+      <div class="page-top">
+        <h2>Category Management</h2>
+        <button class="btn btn-light btn-sm" onclick="goPage('dashboard')">← Dashboard</button>
+      </div>
+      <div class="card">
+        <h3>Add Category</h3>
+        <div class="two-col">
+          <div class="field"><label>Category Name *</label><input id="catName" placeholder="Punjabi Movies, South Indian, Action..."></div>
+          <div class="field"><label>Display Order</label><input id="catOrder" type="number" value="1"></div>
+        </div>
+        <button class="btn btn-red" onclick="createCategory()">+ Add Category</button>
+      </div>
+      <div class="card"><div id="categoriesContainer">Loading...</div></div>
+    </section>
+
+    <!-- ==================== PAGE: USERS ==================== -->
+    <section id="page-users" class="page">
+      <div class="page-top">
+        <h2>Registered Users</h2>
+        <button class="btn btn-light btn-sm" onclick="goPage('dashboard')">← Dashboard</button>
+      </div>
+      <div class="card"><div id="usersContainer">Loading...</div></div>
+    </section>
+
+    <!-- ==================== PAGE: COMMENTS ==================== -->
+    <section id="page-comments" class="page">
+      <div class="page-top">
+        <h2>Comments & Moderation</h2>
+        <button class="btn btn-light btn-sm" onclick="goPage('dashboard')">← Dashboard</button>
+      </div>
+      <div class="card"><div id="commentsContainer">Loading...</div></div>
+    </section>
+
+    <!-- ==================== PAGE: NOTIFICATIONS ==================== -->
+    <section id="page-notifications" class="page">
+      <div class="page-top">
+        <h2>Send Push Notification</h2>
+        <button class="btn btn-light btn-sm" onclick="goPage('dashboard')">← Dashboard</button>
+      </div>
+      <div class="card">
+        <div class="field"><label>Notification Title *</label><input id="ntTitle" placeholder="New Blockbuster Movie Released!"></div>
+        <div class="field"><label>Message *</label><textarea id="ntMsg" rows="2"></textarea></div>
+        <div class="two-col">
+          <div class="field"><label>Target Audience</label>
+            <select id="ntTarget"><option value="all">All Users</option><option value="language">By Language</option></select>
+          </div>
+          <div class="field"><label>Click Action / Link</label><input id="ntAction" placeholder="/movie/..."></div>
+        </div>
+        <button class="btn btn-red" onclick="sendNotification()">🔔 Send Notification Now</button>
+      </div>
+      <div class="card"><h3>Notification History</h3><div id="notifContainer">Loading...</div></div>
+    </section>
+
+    <!-- ==================== PAGE: MEDIA LIBRARY ==================== -->
+    <section id="page-media" class="page">
+      <div class="page-top">
+        <h2>Cloud Media Library</h2>
+        <button class="btn btn-light btn-sm" onclick="goPage('dashboard')">← Dashboard</button>
+      </div>
+      <div class="card"><div id="mediaContainer">Loading...</div></div>
+    </section>
+
+    <!-- ==================== PAGE: SETTINGS & SECURITY ==================== -->
+    <section id="page-settings" class="page">
+      <div class="page-top">
+        <h2>App Settings & Admin Security</h2>
+        <button class="btn btn-light btn-sm" onclick="goPage('dashboard')">← Dashboard</button>
+      </div>
+
+      <div class="card">
+        <h3>Global User Panel Controls</h3>
+        <div class="two-col">
+          <div class="field"><label>App Name</label><input id="setAppName"></div>
+          <div class="field"><label>Contact Email</label><input id="setEmail"></div>
+          <div class="field"><label>App Version</label><input id="setVersion"></div>
+        </div>
+        <div class="check-row">
+          <label class="check-pill"><input type="checkbox" id="setMaint"> Maintenance Mode</label>
+          <label class="check-pill"><input type="checkbox" id="setReg"> New Registration</label>
+          <label class="check-pill"><input type="checkbox" id="setAds"> Global Ads Enabled</label>
+          <label class="check-pill"><input type="checkbox" id="setAppOpenAd"> App Open Video Ad</label>
+          <label class="check-pill"><input type="checkbox" id="setComments"> Comments Enabled</label>
+          <label class="check-pill"><input type="checkbox" id="setLikes"> Likes Enabled</label>
+          <label class="check-pill"><input type="checkbox" id="setForceUpd"> Force Update</label>
+        </div>
+        <div class="field"><label>Privacy Policy</label><textarea id="setPrivacy" rows="2"></textarea></div>
+        <div class="field"><label>Terms & Conditions</label><textarea id="setTerms" rows="2"></textarea></div>
+        <button class="btn btn-red" onclick="saveSettings()">✔ Save Global App Settings</button>
+      </div>
+
+      <div class="card">
+        <h3>Change Admin Password</h3>
+        <div class="two-col">
+          <div class="field"><label>Current Password</label><input id="oldPass" type="password"></div>
+          <div class="field"><label>New Password (Min 8 chars)</label><input id="newPass" type="password"></div>
+        </div>
+        <button class="btn btn-dark" onclick="changeAdminPassword()">Update Password</button>
+      </div>
+
+      <div class="card">
+        <h3>Admin Activity Audit Logs</h3>
+        <div id="logsContainer">Loading...</div>
+      </div>
+    </section>
+  </main>
+
+  <!-- PERSISTENT BACKGROUND UPLOAD STATUS BAR (STAYS ACTIVE ACROSS PAGES) -->
+  <div id="globalUploadBar">
+    <div class="up-top">
+      <b id="upFileName" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Uploading...</b>
+      <span id="upPercentText">0%</span>
+    </div>
+    <div class="up-track"><div id="upProgressFill" class="up-fill"></div></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">
+      <small id="upStatusMsg" style="color:#bbb;font-size:11px">Preparing chunks...</small>
+      <div class="up-btns">
+        <button id="btnPauseUp" onclick="pauseUpload()">⏸ Pause</button>
+        <button id="btnResumeUp" style="display:none" onclick="resumeUpload()">▶ Resume</button>
+        <button id="btnRetryUp" style="display:none" onclick="resumeUpload()">↻ Retry</button>
+        <button style="background:#9b001c" onclick="cancelUpload()">✕ Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM MOBILE NAVIGATION -->
+  <nav class="bottom-nav">
+    <button class="active" data-page="dashboard" onclick="goPage('dashboard')"><span>📊</span>Dashboard</button>
+    <button data-page="uploadMovie" onclick="goPage('uploadMovie')"><span>⬆</span>Upload</button>
+    <button data-page="moviesList" onclick="goPage('moviesList')"><span>🎬</span>Movies</button>
+    <button data-page="ads" onclick="goPage('ads')"><span>📢</span>Ads</button>
+    <button data-page="settings" onclick="goPage('settings')"><span>⚙</span>Settings</button>
+  </nav>
+</div>
+
+<script>
+// =========================================================
+// ANM TV REAL ADMIN PANEL ENGINE (NO FAKE DATA)
+// =========================================================
+let API_BASE = localStorage.getItem("anm_admin_api") || "http://localhost:4000/api";
+let TOKEN = localStorage.getItem("anm_admin_token") || "";
+let ADMIN_USER = JSON.parse(localStorage.getItem("anm_admin_user") || "null");
+let currentPage = "dashboard";
+let cachedMovies = [];
+let cachedShowsData = { shows: [], seasons: [], episodes: [] };
+
+document.getElementById("apiBaseInput").value = API_BASE;
+
+function toast(msg){
+  const el = document.getElementById("toast");
+  el.innerText = msg;
+  el.style.display = "block";
+  clearTimeout(window._tTimer);
+  window._tTimer = setTimeout(() => el.style.display = "none", 3000);
+}
+
+function esc(s){
+  return String(s ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[c]));
+}
+
+function formatBytes(bytes){
+  if(!bytes) return "0 B";
+  const units = ["B","KB","MB","GB"];
+  let i = 0, val = Number(bytes);
+  while(val >= 1024 && i < units.length - 1){ val /= 1024; i++; }
+  return val.toFixed(2) + " " + units[i];
+}
+
+async function api(path, options = {}){
+  const headers = Object.assign({ "Content-Type": "application/json" }, options.headers || {});
+  if(TOKEN) headers["Authorization"] = "Bearer " + TOKEN;
+  const res = await fetch(API_BASE + path, Object.assign({}, options, { headers }));
+  const data = await res.json().catch(() => ({}));
+  if(res.status === 401){
+    adminLogout();
+    throw new Error("Session expired. Please login again.");
+  }
+  if(!res.ok) throw new Error(data.error || "Request failed");
+  return data;
+}
+
+// =========================================================
+// 1. LOGIN & SESSION MANAGEMENT
+// =========================================================
+async function adminLogin(){
+  const base = document.getElementById("apiBaseInput").value.trim().replace(/\/$/, "");
+  const email = document.getElementById("loginEmail").value.trim();
+  const password = document.getElementById("loginPass").value;
+  if(!base || !email || !password) return toast("Server URL, Email aur Password bharein");
+
+  API_BASE = base;
+  localStorage.setItem("anm_admin_api", API_BASE);
+
+  try{
+    const res = await api("/admin/login", {
+      method: "POST",
+      body: JSON.stringify({ email, password })
+    });
+    TOKEN = res.token;
+    ADMIN_USER = res.admin;
+    localStorage.setItem("anm_admin_token", TOKEN);
+    localStorage.setItem("anm_admin_user", JSON.stringify(ADMIN_USER));
+    bootAdminApp();
+    toast("Welcome, " + ADMIN_USER.name);
+  }catch(err){
+    toast(err.message);
+  }
+}
+
+function adminLogout(){
+  TOKEN = "";
+  ADMIN_USER = null;
+  localStorage.removeItem("anm_admin_token");
+  localStorage.removeItem("anm_admin_user");
+  document.getElementById("appShell").style.display = "none";
+  document.getElementById("loginScreen").style.display = "flex";
+}
+
+function bootAdminApp(){
+  document.getElementById("loginScreen").style.display = "none";
+  document.getElementById("appShell").style.display = "block";
+  document.getElementById("drawerAdminName").innerText = ADMIN_USER?.name || "Admin";
+  document.getElementById("drawerAdminEmail").innerText = ADMIN_USER?.email || "";
+  document.getElementById("adminRoleBadge").innerText = (ADMIN_USER?.role || "admin").replace("_", " ");
+  goPage("dashboard");
+}
+
+if(TOKEN && ADMIN_USER){
+  bootAdminApp();
+}
+
+function toggleDrawer(open){
+  document.getElementById("sideDrawer").classList.toggle("open", open);
+  document.getElementById("drawerBackdrop").style.display = open ? "block" : "none";
+}
+
+function goPage(pageId){
+  currentPage = pageId;
+  toggleDrawer(false);
+  document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+  const target = document.getElementById("page-" + pageId);
+  if(target) target.classList.add("active");
+
+  document.querySelectorAll("[data-page]").forEach(btn => {
+    btn.classList.toggle("active", btn.getAttribute("data-page") === pageId);
+  });
+  window.scrollTo(0, 0);
+  refreshCurrentPage();
+}
+
+function refreshCurrentPage(){
+  if(currentPage === "dashboard") loadDashboard();
+  else if(currentPage === "moviesList") loadMovies();
+  else if(currentPage === "shows") loadShows();
+  else if(currentPage === "liveTv") loadLiveTv();
+  else if(currentPage === "ads") loadAds();
+  else if(currentPage === "banners") loadBanners();
+  else if(currentPage === "categories") loadCategories();
+  else if(currentPage === "users") loadUsers();
+  else if(currentPage === "comments") loadComments();
+  else if(currentPage === "notifications") loadNotifications();
+  else if(currentPage === "media") loadMedia();
+  else if(currentPage === "settings") loadSettings();
+}
+
+// =========================================================
+// 2. DASHBOARD
+// =========================================================
+async function loadDashboard(){
+  try{
+    const d = await api("/admin/dashboard");
+    document.getElementById("st-movies").innerText = d.totalMovies;
+    document.getElementById("st-published").innerText = d.publishedContent;
+    document.getElementById("st-tvshows").innerText = d.totalTvShows;
+    document.getElementById("st-series").innerText = d.totalWebSeries;
+    document.getElementById("st-episodes").innerText = d.totalEpisodes;
+    document.getElementById("st-livetv").innerText = d.totalLiveChannels;
+    document.getElementById("st-users").innerText = d.totalUsers;
+    document.getElementById("st-views").innerText = d.totalVideoViews;
+    document.getElementById("st-ads").innerText = d.totalAds;
+    document.getElementById("st-activeads").innerText = d.activeAds;
+    document.getElementById("st-impressions").innerText = d.totalAdImpressions;
+    document.getElementById("st-clicks").innerText = d.totalAdClicks;
+    document.getElementById("st-pending").innerText = d.pendingUploads;
+    document.getElementById("st-processing").innerText = d.processingVideos;
+    document.getElementById("st-failed").innerText = d.failedUploads;
+    document.getElementById("st-draft").innerText = d.draftContent;
+
+    const chart = document.getElementById("weeklyChart");
+    const rows = d.weeklyAdChart || [];
+    if(!rows.length){
+      chart.innerHTML = "<small style='color:var(--muted)'>No verified ad impressions in the last 7 days yet.</small>";
+      return;
+    }
+    const maxVal = Math.max(...rows.map(r => r.impressions), 1);
+    chart.innerHTML = rows.map(r => {
+      const h = Math.max(8, Math.round((r.impressions / maxVal) * 100));
+      const label = String(r.day).slice(5, 10);
+      return `<div class="bar-col">
+        <small>${r.impressions}</small>
+        <div class="bar-fill" style="height:${h}px"></div>
+        <small>${esc(label)}</small>
+      </div>`;
+    }).join("");
+  }catch(err){
+    toast(err.message);
+  }
+}
+
+// =========================================================
+// 3. 10GB+ PERSISTENT RESUMABLE MULTIPART UPLOADER
+// =========================================================
+const CHUNK_SIZE = 10 * 1024 * 1024; // 10 MB per part (supports up to 10GB+ cleanly)
+let uploadState = {
+  active: false,
+  paused: false,
+  cancelled: false,
+  file: null,
+  sessionId: null,
+  uploadId: null,
+  key: null,
+  totalParts: 0,
+  currentPart: 1,
+  completedParts: []
+};
+
+function handleMovieFileSelected(input){
+  const f = input.files[0];
+  if(!f) return;
+  if(f.size > 10 * 1024 * 1024 * 1024){
+    toast("File 10 GB se badi nahi honi chahiye");
+    input.value = "";
+    return;
+  }
+  document.getElementById("movieFileMeta").innerText =
+    `Selected: ${f.name} (${formatBytes(f.size)})`;
+
+  // Auto-detect video duration
+  const tempVideo = document.createElement("video");
+  tempVideo.preload = "metadata";
+  tempVideo.onloadedmetadata = () => {
+    URL.revokeObjectURL(tempVideo.src);
+    const secs = Math.floor(tempVideo.duration || 0);
+    if(secs > 0 && !document.getElementById("mDuration").value){
+      const h = Math.floor(secs / 3600);
+      const m = Math.floor((secs % 3600) / 60);
+      document.getElementById("mDuration").value = h ? `${h}h ${m}m` : `${m}m`;
+    }
+  };
+  tempVideo.src = URL.createObjectURL(f);
+}
+
+async function start10GBMovieUpload(){
+  const file = document.getElementById("movieFilePicker").files[0];
+  if(!file) return toast("Pehle full movie video file select karein");
+  if(uploadState.active) return toast("Ek upload pehle se chal raha hai");
+
+  const totalParts = Math.ceil(file.size / CHUNK_SIZE);
+  try{
+    showUploadBar(file.name, 0, "Initializing 10GB multipart session...");
+    const init = await api("/admin/upload/init", {
+      method: "POST",
+      body: JSON.stringify({
+        fileName: file.name,
+        fileSize: file.size,
+        contentType: file.type || "video/mp4",
+        folder: "movies",
+        totalParts
+      })
+    });
+
+    uploadState = {
+      active: true,
+      paused: false,
+      cancelled: false,
+      file,
+      sessionId: init.sessionId,
+      uploadId: init.uploadId,
+      key: init.key,
+      totalParts,
+      currentPart: 1,
+      completedParts: []
+    };
+    processUploadChunks();
+  }catch(err){
+    toast("Upload init error: " + err.message);
+  }
+}
+
+async function processUploadChunks(){
+  const st = uploadState;
+  while(st.currentPart <= st.totalParts){
+    if(st.cancelled) return;
+    if(st.paused){
+      document.getElementById("upStatusMsg").innerText = `Paused at part ${st.currentPart}/${st.totalParts}`;
+      return;
+    }
+
+    const partNum = st.currentPart;
+    const start = (partNum - 1) * CHUNK_SIZE;
+    const end = Math.min(start + CHUNK_SIZE, st.file.size);
+    const blob = st.file.slice(start, end);
+
+    try{
+      document.getElementById("upStatusMsg").innerText =
+        `Uploading part ${partNum} of ${st.totalParts} (${formatBytes(end)} / ${formatBytes(st.file.size)})`;
+
+      const { signedUrl } = await api("/admin/upload/sign-part", {
+        method: "POST",
+        body: JSON.stringify({ key: st.key, uploadId: st.uploadId, partNumber: partNum })
+      });
+
+      const putRes = await fetch(signedUrl, { method: "PUT", body: blob });
+      if(!putRes.ok) throw new Error("Chunk upload HTTP " + putRes.status);
+
+      const eTag = (putRes.headers.get("ETag") || "").replace(/"/g, "");
+      st.completedParts.push({ PartNumber: partNum, ETag: eTag });
+      st.currentPart++;
+
+      const pct = Math.min(99, Math.round(((partNum) / st.totalParts) * 100));
+      updateUploadBar(pct);
+    }catch(err){
+      st.paused = true;
+      document.getElementById("btnPauseUp").style.display = "none";
+      document.getElementById("btnRetryUp").style.display = "inline-block";
+      document.getElementById("upStatusMsg").innerText = "Network interrupted. Tap Retry to resume.";
+      toast("Network error — upload paused, Retry dabayein");
+      return;
+    }
+  }
+
+  // Finalize Multipart Upload
+  try{
+    document.getElementById("upStatusMsg").innerText = "Assembling full video on cloud storage...";
+    const done = await api("/admin/upload/complete", {
+      method: "POST",
+      body: JSON.stringify({
+        sessionId: st.sessionId,
+        key: st.key,
+        uploadId: st.uploadId,
+        parts: st.completedParts,
+        fileName: st.file.name,
+        fileSize: st.file.size,
+        fileType: "video",
+        mimeType: st.file.type || "video/mp4",
+        linkedContent: document.getElementById("mTitle").value || st.file.name
+      })
+    });
+
+    updateUploadBar(100);
+    document.getElementById("upStatusMsg").innerText = "Upload Complete ✔";
+    document.getElementById("mVideoUrl").value = done.publicUrl;
+    st.active = false;
+    toast("10GB Movie Upload Complete!");
+    setTimeout(() => { document.getElementById("globalUploadBar").style.display = "none"; }, 4000);
+  }catch(err){
+    toast("Finalize failed: " + err.message);
+  }
+}
+
+function showUploadBar(name, pct, msg){
+  document.getElementById("globalUploadBar").style.display = "block";
+  document.getElementById("upFileName").innerText = name;
+  document.getElementById("upStatusMsg").innerText = msg;
+  document.getElementById("btnPauseUp").style.display = "inline-block";
+  document.getElementById("btnResumeUp").style.display = "none";
+  document.getElementById("btnRetryUp").style.display = "none";
+  updateUploadBar(pct);
+}
+
+function updateUploadBar(pct){
+  document.getElementById("upPercentText").innerText = pct + "%";
+  document.getElementById("upProgressFill").style.width = pct + "%";
+}
+
+function pauseUpload(){
+  uploadState.paused = true;
+  document.getElementById("btnPauseUp").style.display = "none";
+  document.getElementById("btnResumeUp").style.display = "inline-block";
+}
+
+function resumeUpload(){
+  if(!uploadState.active) return;
+  uploadState.paused = false;
+  document.getElementById("btnPauseUp").style.display = "inline-block";
+  document.getElementById("btnResumeUp").style.display = "none";
+  document.getElementById("btnRetryUp").style.display = "none";
+  processUploadChunks();
+}
+
+async function cancelUpload(){
+  if(!confirm("Kya aap sach mein upload cancel karna chahte hain?")) return;
+  uploadState.cancelled = true;
+  uploadState.active = false;
+  document.getElementById("globalUploadBar").style.display = "none";
+  if(uploadState.uploadId){
+    await api("/admin/upload/abort", {
+      method: "POST",
+      body: JSON.stringify({
+        sessionId: uploadState.sessionId,
+        key: uploadState.key,
+        uploadId: uploadState.uploadId
+      })
+    }).catch(() => {});
+  }
+  toast("Upload cancelled");
+}
+
+// Helper for Posters, Banners, Trailers, Subtitles, Ad Videos
+async function uploadSmallAsset(input, folder, targetInputId){
+  const file = input.files[0];
+  if(!file) return;
+  try{
+    toast("Uploading " + file.name + "...");
+    const totalParts = Math.max(1, Math.ceil(file.size / CHUNK_SIZE));
+    const init = await api("/admin/upload/init", {
+      method: "POST",
+      body: JSON.stringify({
+        fileName: file.name,
+        fileSize: file.size,
+        contentType: file.type || "application/octet-stream",
+        folder,
+        totalParts
+      })
+    });
+
+    const parts = [];
+    for(let p = 1; p <= totalParts; p++){
+      const blob = file.slice((p - 1) * CHUNK_SIZE, Math.min(p * CHUNK_SIZE, file.size));
+      const { signedUrl } = await api("/admin/upload/sign-part", {
+        method: "POST",
+        body: JSON.stringify({ key: init.key, uploadId: init.uploadId, partNumber: p })
+      });
+      const r = await fetch(signedUrl, { method: "PUT", body: blob });
+      if(!r.ok) throw new Error("Upload failed");
+      parts.push({ PartNumber: p, ETag: (r.headers.get("ETag") || "").replace(/"/g, "") });
+    }
+
+    const done = await api("/admin/upload/complete", {
+      method: "POST",
+      body: JSON.stringify({
+        sessionId: init.sessionId,
+        key: init.key,
+        uploadId: init.uploadId,
+        parts,
+        fileName: file.name,
+        fileSize: file.size,
+        fileType: folder,
+        mimeType: file.type
+      })
+    });
+    document.getElementById(targetInputId).value = done.publicUrl;
+    toast("Uploaded ✔");
+  }catch(err){
+    toast("Asset upload failed: " + err.message);
+  }
+}
+
+// =========================================================
+// 4. SAVE & MANAGE MOVIES
+// =========================================================
+async function saveMovieToDatabase(){
+  const title = document.getElementById("mTitle").value.trim();
+  const video_url = document.getElementById("mVideoUrl").value.trim();
+  if(!title || !video_url) return toast("Movie Title aur Video URL zaroori hain");
+
+  const qualities = Array.from(document.querySelectorAll(".q-chk:checked")).map(c => c.value);
+  const audioTracks = [];
+  if(document.getElementById("extraAudioUrl").value.trim()){
+    audioTracks.push({
+      lang: document.getElementById("extraAudioLang").value.trim() || "Audio 2",
+      url: document.getElementById("extraAudioUrl").value.trim()
+    });
+  }
+  const subtitles = [];
+  if(document.getElementById("subUrl").value.trim()){
+    subtitles.push({
+      lang: document.getElementById("subLang").value.trim() || "Subtitle",
+      url: document.getElementById("subUrl").value.trim()
+    });
+  }
+
+  const fileObj = document.getElementById("movieFilePicker").files[0];
+
+  try{
+    await api("/admin/movies", {
+      method: "POST",
+      body: JSON.stringify({
+        title,
+        original_title: document.getElementById("mOrigTitle").value.trim(),
+        short_description: document.getElementById("mShortDesc").value.trim(),
+        full_description: document.getElementById("mFullDesc").value.trim(),
+        poster_url: document.getElementById("mPosterUrl").value.trim(),
+        banner_url: document.getElementById("mBannerUrl").value.trim(),
+        thumbnail_url: document.getElementById("mThumbUrl").value.trim(),
+        trailer_url: document.getElementById("mTrailerUrl").value.trim(),
+        video_url,
+        hls_manifest_url: document.getElementById("mHlsUrl").value.trim(),
+        file_size_bytes: fileObj ? fileObj.size : 0,
+        video_qualities: qualities,
+        audio_tracks: audioTracks,
+        subtitles,
+        release_date: document.getElementById("mRelDate").value || null,
+        release_year: Number(document.getElementById("mRelYear").value) || null,
+        duration: document.getElementById("mDuration").value.trim(),
+        language: document.getElementById("mLang").value.trim(),
+        country: document.getElementById("mCountry").value.trim(),
+        genre: document.getElementById("mGenre").value.trim(),
+        age_rating: document.getElementById("mAge").value,
+        director: document.getElementById("mDirector").value.trim(),
+        producer: document.getElementById("mProducer").value.trim(),
+        production_house: document.getElementById("mProdHouse").value.trim(),
+        cast_crew: document.getElementById("mCast").value.trim(),
+        search_tags: document.getElementById("mTags").value.trim(),
+        status: document.getElementById("mStatus").value,
+        scheduled_at: document.getElementById("mSchedule").value || null,
+        access_type: document.getElementById("mAccess").value,
+        is_featured: document.getElementById("mFeatured").checked,
+        is_trending: document.getElementById("mTrending").checked,
+        is_recommended: document.getElementById("mRecommended").checked
+      })
+    });
+    toast("Movie saved & synced to ANM TV!");
+    goPage("moviesList");
+  }catch(err){
+    toast(err.message);
+  }
+}
+
+async function loadMovies(){
+  try{
+    cachedMovies = await api("/admin/movies");
+    renderMoviesList();
+  }catch(err){ toast(err.message); }
+}
+
+function renderMoviesList(){
+  const q = (document.getElementById("movieSearch").value || "").toLowerCase();
+  const list = cachedMovies.filter(m => m.title.toLowerCase().includes(q));
+  const box = document.getElementById("moviesContainer");
+  if(!list.length){
+    box.innerHTML = "<small style='color:var(--muted)'>No movies found in database.</small>";
+    return;
+  }
+  box.innerHTML = list.map(m => `
+    <div class="item-row">
+      <div class="item-meta">
+        <img class="thumb-mini" src="${esc(m.poster_url)}" onerror="this.style.visibility='hidden'">
+        <div class="item-info">
+          <b>${esc(m.title)}</b>
+          <small>${esc(m.language)} • ${esc(m.genre || "Movie")} • Views: ${m.views_count || 0}</small>
+          <span class="badge ${m.status === 'published' ? 'b-pub' : 'b-draft'}">${esc(m.status)}</span>
+        </div>
+      </div>
+      <div class="row-actions">
+        <button class="btn btn-light btn-sm" onclick="toggleMoviePublish('${m.id}','${m.status === 'published' ? 'unpublished' : 'published'}')">
+          ${m.status === 'published' ? 'Unpublish' : 'Publish'}
+        </button>
+        <button class="btn btn-red btn-sm" onclick="deleteMovie('${m.id}')">Delete</button>
+      </div>
+    </div>
+  `).join("");
+}
+
+async function toggleMoviePublish(id, status){
+  await api("/admin/movies/" + id, { method: "PATCH", body: JSON.stringify({ status }) });
+  toast("Status updated: " + status);
+  loadMovies();
+}
+
+async function deleteMovie(id){
+  if(!confirm("Kya aap is movie ko permanently delete karna chahte hain?")) return;
+  await api("/admin/movies/" + id, { method: "DELETE" });
+  toast("Movie deleted");
+  loadMovies();
+}
+
+// =========================================================
+// 5. TV SHOWS, SEASONS & EPISODES
+// =========================================================
+async function loadShows(){
+  cachedShowsData = await api("/admin/shows");
+  const sel = document.getElementById("epShowSelect");
+  sel.innerHTML = cachedShowsData.shows.map(s => `<option value="${s.id}">${esc(s.name)} (${esc(s.show_type)})</option>`).join("");
+  populateSeasons();
+
+  const box = document.getElementById("showsContainer");
+  box.innerHTML = cachedShowsData.shows.map(s => {
+    const epCount = cachedShowsData.episodes.filter(e => e.show_id === s.id).length;
+    return `<div class="item-row">
+      <div class="item-info">
+        <b>${esc(s.name)}</b>
+        <small>${esc(s.show_type)} • ${esc(s.language)} • Episodes: ${epCount}</small>
+      </div>
+      <span class="badge b-pub">${esc(s.status)}</span>
+    </div>`;
+  }).join("") || "<small style='color:var(--muted)'>No TV Shows or Web Series added yet.</small>";
+}
+
+function populateSeasons(){
+  const showId = document.getElementById("epShowSelect").value;
+  const seasons = cachedShowsData.seasons.filter(sn => sn.show_id === showId);
+  document.getElementById("epSeasonSelect").innerHTML = seasons.map(sn =>
+    `<option value="${sn.id}">Season ${sn.season_number} - ${esc(sn.season_name || "")}</option>`
+  ).join("");
+}
+
+async function createShow(){
+  const name = document.getElementById("shName").value.trim();
+  if(!name) return toast("Show name required");
+  await api("/admin/shows", {
+    method: "POST",
+    body: JSON.stringify({
+      show_type: document.getElementById("shType").value,
+      name,
+      poster_url: document.getElementById("shPoster").value.trim(),
+      genre: document.getElementById("shGenre").value.trim(),
+      description: document.getElementById("shDesc").value.trim()
+    })
+  });
+  toast("Show created");
+  loadShows();
+}
+
+async function createSeason(){
+  const show_id = document.getElementById("epShowSelect").value;
+  if(!show_id) return toast("Select a show first");
+  await api("/admin/seasons", {
+    method: "POST",
+    body: JSON.stringify({
+      show_id,
+      season_number: Number(document.getElementById("newSeasonNum").value || 1),
+      season_name: document.getElementById("newSeasonName").value.trim()
+    })
+  });
+  toast("Season added");
+  loadShows();
+}
+
+async function createEpisode(){
+  const show_id = document.getElementById("epShowSelect").value;
+  const season_id = document.getElementById("epSeasonSelect").value;
+  const title = document.getElementById("epTitle").value.trim();
+  const video_url = document.getElementById("epVideoUrl").value.trim();
+  if(!show_id || !season_id || !title || !video_url) return toast("Show, Season, Title aur Video URL zaroori hain");
+
+  await api("/admin/episodes", {
+    method: "POST",
+    body: JSON.stringify({
+      show_id, season_id,
+      episode_number: Number(document.getElementById("epNum").value || 1),
+      title, video_url,
+      duration: document.getElementById("epDuration").value.trim()
+    })
+  });
+  toast("Episode published!");
+  loadShows();
+}
+
+// =========================================================
+// 6. LIVE TV CHANNELS
+// =========================================================
+async function loadLiveTv(){
+  const rows = await api("/admin/live-tv");
+  document.getElementById("liveTvContainer").innerHTML = rows.map(c => `
+    <div class="item-row">
+      <div class="item-info">
+        <b>#${c.channel_number} ${esc(c.name)}</b>
+        <small>${esc(c.category || "Live")} • ${esc(c.language)}</small>
+      </div>
+      <div class="row-actions">
+        <span class="badge ${c.stream_status === 'live' ? 'b-pub' : 'b-off'}">${esc(c.stream_status)}</span>
+        <button class="btn btn-red btn-sm" onclick="deleteLiveTv('${c.id}')">Delete</button>
+      </div>
+    </div>
+  `).join("") || "<small style='color:var(--muted)'>No Live TV channels yet.</small>";
+}
+
+async function createLiveChannel(){
+  const name = document.getElementById("tvName").value.trim();
+  const stream_url = document.getElementById("tvStreamUrl").value.trim();
+  if(!name || !stream_url) return toast("Channel name & stream URL required");
+  try{
+    await api("/admin/live-tv", {
+      method: "POST",
+      body: JSON.stringify({
+        name,
+        channel_number: Number(document.getElementById("tvNumber").value || 1),
+        category: document.getElementById("tvCat").value.trim(),
+        language: document.getElementById("tvLang").value.trim(),
+        logo_url: document.getElementById("tvLogo").value.trim(),
+        stream_url,
+        stream_status: document.getElementById("tvStatus").value
+      })
+    });
+    toast("Live channel published");
+    loadLiveTv();
+  }catch(err){ toast(err.message); }
+}
+
+async function deleteLiveTv(id){
+  if(!confirm("Delete this Live TV channel?")) return;
+  await api("/admin/live-tv/" + id, { method: "DELETE" });
+  loadLiveTv();
+}
+
+// =========================================================
+// 7. ADVERTISEMENT SYSTEM
+// =========================================================
+function toggleMidrollField(){
+  const val = document.getElementById("adPlacement").value;
+  document.getElementById("midrollBox").style.display = val === "mid_roll" ? "block" : "none";
+}
+
+async function createAd(){
+  const ad_name = document.getElementById("adName").value.trim();
+  if(!ad_name) return toast("Advertisement name required");
+
+  await api("/admin/ads", {
+    method: "POST",
+    body: JSON.stringify({
+      ad_name,
+      advertiser_name: document.getElementById("adBiz").value.trim(),
+      ad_placement: document.getElementById("adPlacement").value,
+      ad_format: document.getElementById("adFormat").value,
+      video_url: document.getElementById("adVideoUrl").value.trim(),
+      image_url: document.getElementById("adImageUrl").value.trim(),
+      click_url: document.getElementById("adClickUrl").value.trim(),
+      duration_seconds: Number(document.getElementById("adDuration").value),
+      skippable: document.getElementById("adSkip").value === "true",
+      skip_after_seconds: Number(document.getElementById("adSkipAfter").value || 5),
+      midroll_interval_minutes: Number(document.getElementById("adMidrollMins").value || 10),
+      daily_frequency_limit: Number(document.getElementById("adDailyLimit").value || 5),
+      per_user_frequency_limit: Number(document.getElementById("adUserLimit").value || 3),
+      priority: Number(document.getElementById("adPriority").value || 1),
+      start_date: document.getElementById("adStart").value || null,
+      end_date: document.getElementById("adEnd").value || null
+    })
+  });
+  toast("Advertisement launched!");
+  loadAds();
+}
+
+async function loadAds(){
+  const rows = await api("/admin/ads");
+  document.getElementById("adsContainer").innerHTML = rows.map(a => {
+    const ctr = a.impressions_count > 0
+      ? ((a.clicks_count / a.impressions_count) * 100).toFixed(2) + "%"
+      : "0%";
+    return `<div class="item-row">
+      <div class="item-info">
+        <b>${esc(a.ad_name)} <span class="badge ${a.is_active ? 'b-pub' : 'b-off'}">${a.is_active ? 'ACTIVE' : 'OFF'}</span></b>
+        <small>Placement: ${esc(a.ad_placement)} • Impressions: ${a.impressions_count} • Completed: ${a.completed_views_count} • Clicks: ${a.clicks_count} • CTR: ${ctr}</small>
+      </div>
+      <div class="row-actions">
+        <button class="btn btn-light btn-sm" onclick="toggleAd('${a.id}', ${!a.is_active})">${a.is_active ? 'Disable' : 'Enable'}</button>
+        <button class="btn btn-red btn-sm" onclick="deleteAd('${a.id}')">Delete</button>
+      </div>
+    </div>`;
+  }).join("") || "<small style='color:var(--muted)'>No advertisements created yet.</small>";
+}
+
+async function toggleAd(id, is_active){
+  await api("/admin/ads/" + id, { method: "PATCH", body: JSON.stringify({ is_active }) });
+  loadAds();
+}
+
+async function deleteAd(id){
+  if(!confirm("Delete this advertisement?")) return;
+  await api("/admin/ads/" + id, { method: "DELETE" });
+  loadAds();
+}
+
+// =========================================================
+// 8. BANNERS, CATEGORIES, USERS, COMMENTS, NOTIFICATIONS, MEDIA, SETTINGS
+// =========================================================
+async function loadBanners(){
+  const rows = await api("/admin/banners");
+  document.getElementById("bannersContainer").innerHTML = rows.map(b => `
+    <div class="item-row">
+      <div class="item-info"><b>${esc(b.title)}</b><small>${esc(b.banner_type)} • Order: ${b.display_order}</small></div>
+      <span class="badge b-pub">${b.is_enabled ? 'Enabled' : 'Disabled'}</span>
+    </div>
+  `).join("") || "<small style='color:var(--muted)'>No banners yet.</small>";
+}
+
+async function createBanner(){
+  await api("/admin/banners", {
+    method: "POST",
+    body: JSON.stringify({
+      title: document.getElementById("bnTitle").value.trim(),
+      banner_type: document.getElementById("bnType").value,
+      image_url: document.getElementById("bnImg").value.trim(),
+      click_url: document.getElementById("bnUrl").value.trim(),
+      display_order: Number(document.getElementById("bnOrder").value || 1)
+    })
+  });
+  toast("Banner published");
+  loadBanners();
+}
+
+async function loadCategories(){
+  const rows = await api("/admin/categories");
+  document.getElementById("categoriesContainer").innerHTML = rows.map(c => `
+    <div class="item-row"><b>${esc(c.name)}</b><small>Order: ${c.display_order}</small></div>
+  `).join("") || "<small style='color:var(--muted)'>No categories yet.</small>";
+}
+
+async function createCategory(){
+  const name = document.getElementById("catName").value.trim();
+  if(!name) return;
+  await api("/admin/categories", {
+    method: "POST",
+    body: JSON.stringify({ name, display_order: Number(document.getElementById("catOrder").value || 1) })
+  });
+  toast("Category added");
+  loadCategories();
+}
+
+async function loadUsers(){
+  const rows = await api("/admin/users");
+  document.getElementById("usersContainer").innerHTML = rows.map(u => `
+    <div class="item-row">
+      <div class="item-info"><b>${esc(u.name || "User")}</b><small>${esc(u.email)} • Plan: ${esc(u.subscription_plan)}</small></div>
+      <button class="btn btn-sm ${u.status === 'active' ? 'btn-red' : 'btn-green'}" onclick="toggleUser('${u.id}','${u.status === 'active' ? 'blocked' : 'active'}')">
+        ${u.status === 'active' ? 'Block' : 'Unblock'}
+      </button>
+    </div>
+  `).join("") || "<small style='color:var(--muted)'>No registered users yet.</small>";
+}
+
+async function toggleUser(id, status){
+  await api("/admin/users/" + id, { method: "PATCH", body: JSON.stringify({ status }) });
+  loadUsers();
+}
+
+async function loadComments(){
+  const rows = await api("/admin/comments");
+  document.getElementById("commentsContainer").innerHTML = rows.map(c => `
+    <div class="item-row">
+      <div class="item-info"><b>${esc(c.user_name)}</b><small>${esc(c.comment_text)}</small></div>
+      <div class="row-actions">
+        <button class="btn btn-light btn-sm" onclick="modComment('${c.id}','hidden')">Hide</button>
+        <button class="btn btn-red btn-sm" onclick="delComment('${c.id}')">Delete</button>
+      </div>
+    </div>
+  `).join("") || "<small style='color:var(--muted)'>No comments yet.</small>";
+}
+
+async function modComment(id, status){
+  await api("/admin/comments/" + id, { method: "PATCH", body: JSON.stringify({ status }) });
+  loadComments();
+}
+
+async function delComment(id){
+  if(!confirm("Delete comment?")) return;
+  await api("/admin/comments/" + id, { method: "DELETE" });
+  loadComments();
+}
+
+async function loadNotifications(){
+  const rows = await api("/admin/notifications");
+  document.getElementById("notifContainer").innerHTML = rows.map(n => `
+    <div class="item-row">
+      <div class="item-info"><b>${esc(n.title)}</b><small>${esc(n.message)}</small></div>
+      <span class="badge b-pub">${esc(n.status)}</span>
+    </div>
+  `).join("") || "<small style='color:var(--muted)'>No notifications sent yet.</small>";
+}
+
+async function sendNotification(){
+  const title = document.getElementById("ntTitle").value.trim();
+  const message = document.getElementById("ntMsg").value.trim();
+  if(!title || !message) return toast("Title & message required");
+  await api("/admin/notifications", {
+    method: "POST",
+    body: JSON.stringify({
+      title, message,
+      target_type: document.getElementById("ntTarget").value,
+      click_action: document.getElementById("ntAction").value.trim()
+    })
+  });
+  toast("Notification sent!");
+  loadNotifications();
+}
+
+async function loadMedia(){
+  const rows = await api("/admin/media");
+  document.getElementById("mediaContainer").innerHTML = rows.map(f => `
+    <div class="item-row">
+      <div class="item-info">
+        <b>${esc(f.file_name)}</b>
+        <small>${esc(f.file_type)} • ${formatBytes(f.file_size_bytes)} • ${esc(f.processing_status)}</small>
+      </div>
+      <div class="row-actions">
+        <button class="btn btn-light btn-sm" onclick="navigator.clipboard.writeText('${esc(f.public_url)}');toast('URL copied')">Copy URL</button>
+        <button class="btn btn-red btn-sm" onclick="deleteMedia('${f.id}')">Delete</button>
+      </div>
+    </div>
+  `).join("") || "<small style='color:var(--muted)'>Media library is empty.</small>";
+}
+
+async function deleteMedia(id){
+  if(!confirm("Delete this file permanently from cloud storage?")) return;
+  await api("/admin/media/" + id, { method: "DELETE" });
+  toast("File deleted");
+  loadMedia();
+}
+
+async function loadSettings(){
+  const s = await api("/admin/settings");
+  document.getElementById("setAppName").value = s.app_name || "";
+  document.getElementById("setEmail").value = s.contact_email || "";
+  document.getElementById("setVersion").value = s.app_version || "1.0.0";
+  document.getElementById("setMaint").checked = !!s.maintenance_mode;
+  document.getElementById("setReg").checked = !!s.registration_enabled;
+  document.getElementById("setAds").checked = !!s.ads_enabled;
+  document.getElementById("setAppOpenAd").checked = !!s.app_open_ad_enabled;
+  document.getElementById("setComments").checked = !!s.comments_enabled;
+  document.getElementById("setLikes").checked = !!s.likes_enabled;
+  document.getElementById("setForceUpd").checked = !!s.force_update;
+  document.getElementById("setPrivacy").value = s.privacy_policy || "";
+  document.getElementById("setTerms").value = s.terms_conditions || "";
+
+  const logs = await api("/admin/logs").catch(() => []);
+  document.getElementById("logsContainer").innerHTML = logs.slice(0, 20).map(l => `
+    <div class="item-row">
+      <div class="item-info"><b>${esc(l.action)} (${esc(l.module)})</b><small>By: ${esc(l.admin_email || "System")}</small></div>
+    </div>
+  `).join("") || "<small style='color:var(--muted)'>No activity logs.</small>";
+}
+
+async function saveSettings(){
+  await api("/admin/settings", {
+    method: "PUT",
+    body: JSON.stringify({
+      app_name: document.getElementById("setAppName").value,
+      app_logo: "",
+      app_description: "ANM TV OTT Platform",
+      contact_email: document.getElementById("setEmail").value,
+      maintenance_mode: document.getElementById("setMaint").checked,
+      registration_enabled: document.getElementById("setReg").checked,
+      ads_enabled: document.getElementById("setAds").checked,
+      app_open_ad_enabled: document.getElementById("setAppOpenAd").checked,
+      comments_enabled: document.getElementById("setComments").checked,
+      likes_enabled: document.getElementById("setLikes").checked,
+      privacy_policy: document.getElementById("setPrivacy").value,
+      terms_conditions: document.getElementById("setTerms").value,
+      app_version: document.getElementById("setVersion").value,
+      force_update: document.getElementById("setForceUpd").checked
+    })
+  });
+  toast("App settings saved!");
+}
+
+async function changeAdminPassword(){
+  const oldPassword = document.getElementById("oldPass").value;
+  const newPassword = document.getElementById("newPass").value;
+  try{
+    await api("/admin/change-password", {
+      method: "POST",
+      body: JSON.stringify({ oldPassword, newPassword })
+    });
+    document.getElementById("oldPass").value = "";
+    document.getElementById("newPass").value = "";
+    toast("Password changed successfully!");
+  }catch(err){ toast(err.message); }
+}
+</script>
+</body>
+</html>
